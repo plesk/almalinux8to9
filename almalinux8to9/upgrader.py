@@ -301,7 +301,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
             common_actions.AssertMinPhpVersionUsedByCron(FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION),
             common_actions.AssertOsVendorPhpUsedByWebsites(FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION),
             common_actions.AssertGrub2Installed(),
-            custom_actions.AssertNoMoreThenOneKernelNamedNIC(),
+            common_actions.AssertNoMoreThenOneKernelNamedNIC(),
             custom_actions.AssertRedHatKernelInstalled(),
             custom_actions.AssertLastInstalledKernelInUse(),
             common_actions.AssertLocalRepositoryNotPresent(file_list = [
@@ -329,7 +329,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
             ),
             custom_actions.AssertModernPostgresRepositoryFilePresent(),
             common_actions.AssertNotInContainer(),
-            custom_actions.AssertPackagesUpToDate(),
+            common_actions.AssertPackagesUpToDate(),
             custom_actions.AssertNoOutdatedLetsEncryptExtRepository(),
             custom_actions.AssertPleskRepositoriesNotNoneLink(),
             common_actions.AssertNoAbsoluteLinksInRoot(),
