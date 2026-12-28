@@ -211,7 +211,9 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
                 common_actions.StartPleskBasicServices(),
             ],
             "Remove conflicting packages": [
-                custom_actions.RemovingPleskConflictPackages(),
+                common_actions.RemovingPleskConflictPackages([
+                    "GeoIP",
+                ]),
                 custom_actions.RemovePleskOutdatedPackages(),
             ],
             "Update databases": [
