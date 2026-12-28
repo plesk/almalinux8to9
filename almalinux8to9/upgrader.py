@@ -302,7 +302,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
             common_actions.AssertOsVendorPhpUsedByWebsites(FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION),
             common_actions.AssertGrub2Installed(),
             common_actions.AssertNoMoreThenOneKernelNamedNIC(),
-            custom_actions.AssertRedHatKernelInstalled(),
+            common_actions.AssertRedHatKernelInstalled(),
             common_actions.AssertLastInstalledKernelInUse(),
             common_actions.AssertLocalRepositoryNotPresent(file_list = [
                     file for file in files.find_files_case_insensitive("/etc/yum.repos.d", "*.repo")
