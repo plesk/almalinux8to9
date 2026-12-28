@@ -1,10 +1,9 @@
 # Copyright 1999 - 2026. WebPros International GmbH. All rights reserved.
-import os
 import shutil
 import subprocess
 import typing
 
-from pleskdistup.common import action, dns, files, leapp_configs, log, motd, rpm, util
+from pleskdistup.common import dns, leapp_configs, log, motd, rpm, util
 
 
 def _do_id_replacement(id: typing.Optional[str]) -> typing.Optional[str]:
@@ -130,33 +129,3 @@ def get_adapted_repository(
         gpgkeys=[gpgkey for gpgkey in gpgkey_replacement if gpgkey is not None] if gpgkey_replacement else None,
         additional=[sline for sline in (_do_common_replacement(line) for line in repository.additional) if sline is not None]
     )
-
-
-class DisablePesEventsRemovePackages(action.ActiveAction):
-    _list_of_packages_to_remove: typing.List[str]
-    _repos: typing.Optional[typing.List[str]]
-
-    def __init__(self, list_of_packages_to_remove: typing.List[str], repos: typing.Optional[typing.List[str]] = None):
-        self.name = "disable PES events and remove related packages"
-        self._list_of_packages_to_remove = list_of_packages_to_remove
-        self._repos = repos
-
-    def _prepare_action(self) -> action.ActionResult:
-        if os.path.exists(leapp_configs.LEAPP_PKGS_CONF_PATH):
-            files.backup_file(leapp_configs.LEAPP_PKGS_CONF_PATH)
-        else:
-            return action.ActionResult()
-
-        for package in self._list_of_packages_to_remove:
-            for r in self._repos if self._repos is not None else [None]:
-                leapp_configs.rm_package_from_pes_events(package, r)
-        return action.ActionResult()
-
-    def _post_action(self) -> action.ActionResult:
-        files.restore_file_from_backup(leapp_configs.LEAPP_PKGS_CONF_PATH)
-        return action.ActionResult()
-
-    def _revert_action(self) -> action.ActionResult:
-        files.restore_file_from_backup(leapp_configs.LEAPP_PKGS_CONF_PATH)
-        return action.ActionResult()
-
