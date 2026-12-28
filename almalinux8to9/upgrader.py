@@ -159,7 +159,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
                 custom_actions.SwitchIfmngToNetworkManager(),  # Executed at the finish phase only
                 common_actions.RevertChangesInGrub(),
                 custom_actions.RemoveOldPostgresRepoDefs(self._leapp_vendors_postgres_repo),
-                custom_actions.PrepareLeappConfigurationBackup(),
+                common_actions.PrepareLeappConfigurationBackup(),
                 custom_actions.RemoveOldMigratorThirdparty(),
                 common_actions.FetchKernelCareGPGKey(),
                 common_actions.FetchPleskGPGKey(),
@@ -182,7 +182,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
                 common_actions.UninstallExtension("tuxcare-php"),
                 common_actions.PreserveMariadbConfig(),
                 common_actions.SubstituteSshPermitRootLoginConfigured(),
-                custom_actions.UseSystemResolveForLeappContainer(),
+                common_actions.UseSystemResolveForLeappContainer(),
             ],
             "Handle plesk related services": [
                 custom_actions.PostStartProftpd(),
