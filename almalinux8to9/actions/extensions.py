@@ -3,8 +3,7 @@
 import typing
 from functools import partial
 
-from pleskdistup import actions as common_actions
-from pleskdistup.common import action, files, leapp_configs, packages, util
+from pleskdistup.common import action, files, leapp_configs, util
 from .common import get_adapted_repository
 
 
@@ -84,28 +83,3 @@ class AdoptKolabRepositories(action.ActiveAction):
 
     def estimate_post_time(self) -> int:
         return 2 * 60
-
-
-class FetchKernelCareGPGKey(common_actions.FetchGPGKeyForLeapp):
-    def __init__(self):
-        self.name = "fetching KernelCare GPG key"
-        self.target_repository_files_regex = ["kernelcare*.repo"]
-        super().__init__()
-
-
-class FetchPleskGPGKey(common_actions.FetchGPGKeyForLeapp):
-    def __init__(self):
-        self.name = "fetching Plesk GPG key"
-        self.target_repository_files_regex = ["plesk*.repo"]
-        super().__init__()
-
-
-class FetchImunifyGPGKey(common_actions.FetchGPGKeyForLeapp):
-    def __init__(self):
-        self.name = "fetching Imunify360 GPG key"
-        self.target_repository_files_regex = ["imunify*.repo"]
-        super().__init__()
-
-    def _is_required(self) -> bool:
-        expected_packs = ["imunify-antivirus", "imunify-core", "imunify-common", "imunify-release"]
-        return len(packages.filter_installed_packages(expected_packs)) == len(expected_packs)
