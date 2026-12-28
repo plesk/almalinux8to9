@@ -30,33 +30,6 @@ class PostEnableRepos(action.ActiveAction):
         return action.ActionResult()
 
 
-class RemovingPleskConflictPackages(action.ActiveAction):
-    conflict_pkgs: typing.List[str]
-
-    def __init__(self) -> None:
-        self.name = "remove plesk conflict packages"
-        self.conflict_pkgs = [
-            "GeoIP",
-        ]
-
-    def _prepare_action(self) -> action.ActionResult:
-        packages.remove_packages(rpm.filter_installed_packages(self.conflict_pkgs))
-        return action.ActionResult()
-
-    def _post_action(self) -> action.ActionResult:
-        return action.ActionResult()
-
-    def _revert_action(self) -> action.ActionResult:
-        packages.install_packages(self.conflict_pkgs)
-        return action.ActionResult()
-
-    def estimate_prepare_time(self) -> int:
-        return 2
-
-    def estimate_revert_time(self) -> int:
-        return 10
-
-
 class RemovePleskOutdatedPackages(action.ActiveAction):
     outdated_pkgs: typing.List[str]
 
