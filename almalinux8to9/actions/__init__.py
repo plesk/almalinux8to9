@@ -7,5 +7,4 @@ from .extensions import *
 from .mariadb import *
 from .network_manager import *
 from .packages import *
-from .perl import *
 from .postgres import *
