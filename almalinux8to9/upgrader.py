@@ -324,7 +324,10 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
                                                        "QMail is not supported on AlmaLinux 9 - consider switching to Postfix before conversion"),
             common_actions.AssertStatsToolNotUsed('webalizer'),
             common_actions.AssertConfigurationConflictsResolved(["/etc/my.cnf"]),
-            custom_actions.AssertMariadbRepoAvailable(),
+            common_actions.AssertMariadbRepoAvailable(
+                custom_actions.MARIADB_VERSION_ON_ALMA,
+                custom_actions.KNOWN_MARIADB_REPO_FILES,
+            ),
             common_actions.AssertMariadbRepoEnabled(
                 custom_actions.MARIADB_VERSION_ON_ALMA,
                 custom_actions.KNOWN_MARIADB_REPO_FILES,
