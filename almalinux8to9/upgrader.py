@@ -224,7 +224,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
                 custom_actions.SetRPMCryptoPolicy(self._sha1_only_packages, "LEGACY"),
                 custom_actions.AdoptRepositories(),
                 custom_actions.PostEnableRepos(["crb"]),
-                custom_actions.DisablePesEventsRemovePackages(["libidn"]),
+                common_actions.DisablePesEventsRemovePackages(["libidn"]),
             ],
             "Do convert": [
                 custom_actions.DisableBaseRepoUpdatesRepository(),
