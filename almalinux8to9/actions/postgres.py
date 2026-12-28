@@ -9,26 +9,15 @@ from pleskdistup.common import action, files, leapp_configs, log, postgres, \
     rpm, systemd, util
 from .common import get_adapted_repository
 
-_ALMA9_POSTGRES_VERSION = 13
+ALMA9_POSTGRES_VERSION = 13
 _POSTGRES_REPO_FILE = "/etc/yum.repos.d/pgdg-redhat-all.repo"
 
 
 def _is_modern_postgres_installed() -> bool:
     return (
         postgres.is_postgres_installed()
-        and postgres.get_postgres_major_version() >= _ALMA9_POSTGRES_VERSION
+        and postgres.get_postgres_major_version() >= ALMA9_POSTGRES_VERSION
     )
-
-
-class AssertOutdatedPostgresNotInstalled(action.CheckAction):
-    def __init__(self) -> None:
-        self.name = f"checking Postgres version {_ALMA9_POSTGRES_VERSION} or later is installed"
-        self.description = f'''PostgreSQL version is less then {_ALMA9_POSTGRES_VERSION} . This means the database should be upgraded.
-\tIt might lead to data loss. Please make backup of your database and call the script with --upgrade-postgres.
-\tOr update PostgreSQL to version {_ALMA9_POSTGRES_VERSION} and upgrade your databases.'''
-
-    def _do_check(self) -> bool:
-        return not postgres.is_postgres_installed() or not postgres.is_database_initialized() or not postgres.is_database_major_version_lower(_ALMA9_POSTGRES_VERSION)
 
 
 class AssertPostgresLocaleMatchesSystemOne(action.CheckAction):
@@ -116,7 +105,7 @@ class PostgresDatabasesUpdate(action.ActiveAction):
 
     def _is_required(self) -> bool:
         return postgres.is_postgres_installed() and postgres.is_database_initialized() and \
-            postgres.is_database_major_version_lower(_ALMA9_POSTGRES_VERSION)
+            postgres.is_database_major_version_lower(ALMA9_POSTGRES_VERSION)
 
     def _prepare_action(self) -> action.ActionResult:
         util.logged_check_call(['systemctl', 'stop', self.service_name])
@@ -216,7 +205,7 @@ class PostgresReinstallModernPackage(action.ActiveAction):
 
     def _post_action(self) -> action.ActionResult:
         for major_version in self._get_versions():
-            if major_version > _ALMA9_POSTGRES_VERSION:
+            if major_version > ALMA9_POSTGRES_VERSION:
                 util.logged_check_call(['/usr/bin/dnf', '-q', '-y', 'module', 'disable', 'postgresql'])
                 util.logged_check_call(['/usr/bin/dnf', '-y', 'update'])
                 util.logged_check_call(['/usr/bin/dnf', 'install', '-y', f'postgresql{major_version}', f'postgresql{major_version}-server'])
