@@ -303,7 +303,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
             common_actions.AssertGrub2Installed(),
             common_actions.AssertNoMoreThenOneKernelNamedNIC(),
             custom_actions.AssertRedHatKernelInstalled(),
-            custom_actions.AssertLastInstalledKernelInUse(),
+            common_actions.AssertLastInstalledKernelInUse(),
             common_actions.AssertLocalRepositoryNotPresent(file_list = [
                     file for file in files.find_files_case_insensitive("/etc/yum.repos.d", "*.repo")
                     if os.path.basename(file) != "AlmaLinux-Media.repo"

@@ -3,7 +3,7 @@
 import subprocess
 import typing
 
-from pleskdistup.common import action, dist, log, rpm, version
+from pleskdistup.common import action, dist, rpm
 
 
 class AssertDistroIsAlmaLinux9(action.CheckAction):
@@ -13,41 +13,6 @@ class AssertDistroIsAlmaLinux9(action.CheckAction):
 
     def _do_check(self) -> bool:
         return dist.get_distro() == dist.AlmaLinux("9")
-
-
-# ToDo. Implement for deb-based and move to common part. Might be useful for distupgrade/other converters
-class AssertLastInstalledKernelInUse(action.CheckAction):
-    def __init__(self) -> None:
-        self.name = "checking if the last installed kernel is in use"
-        self.description = """The last installed kernel is not in use.
-\tThe kernel version in use is '{}'. The last installed kernel version is '{}'.
-\tReboot the system to use the last installed kernel.
-"""
-
-    def _get_kernel_version_in_use(self) -> version.KernelVersion:
-        curr_kernel = subprocess.check_output(["/usr/bin/uname", "-r"], universal_newlines=True).strip()
-        log.debug("Current kernel version is '{}'".format(curr_kernel))
-        return version.KernelVersion(curr_kernel)
-
-    def _get_last_installed_kernel_version(self) -> version.KernelVersion:
-        versions = subprocess.check_output(
-            [
-                "/usr/bin/rpm", "-q", "-a", "kernel", "kernel-plus", "kernel-rt-core"
-            ], universal_newlines=True
-        ).splitlines()
-
-        log.debug("Installed kernel versions: {}".format(', '.join(versions)))
-        return max([version.KernelVersion(ver) for ver in versions])
-
-    def _do_check(self) -> bool:
-        last_installed_kernel_version = self._get_last_installed_kernel_version()
-        used_kernel_version = self._get_kernel_version_in_use()
-
-        if used_kernel_version != last_installed_kernel_version:
-            self.description = self.description.format(str(used_kernel_version), str(last_installed_kernel_version))
-            return False
-
-        return True
 
 
 class AssertRedHatKernelInstalled(action.CheckAction):
