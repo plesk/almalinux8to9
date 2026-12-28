@@ -248,7 +248,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
         if self.fix_deprecated_if_scripts:
             actions_map = util.merge_dicts_of_lists(actions_map, {
                 "Prepare configurations": [
-                    custom_actions.FixDeprecatedIFScripts(),
+                    common_actions.FixDeprecatedIFScripts(),
                 ]
             })
 
@@ -309,7 +309,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
                     if os.path.basename(file) != "AlmaLinux-Media.repo"
                  ]),
             common_actions.AssertIPRepositoryNotPresent(),
-            custom_actions.CheckNMUnreachableDevices(),
+            common_actions.CheckNMUnreachableDevices(),
             # custom_actions.AssertCentosEOLedRepositoriesNotPresent(),
             common_actions.AssertNoRepositoryDuplicates(),
             common_actions.AssertPackageIsNotInstalled("plesk-php71",
@@ -353,7 +353,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
         ]
 
         if not self.fix_deprecated_if_scripts:
-            checks.append(custom_actions.CheckDeprecatedIFScripts())
+            checks.append(common_actions.CheckDeprecatedIFScripts())
         if not self.upgrade_postgres_allowed:
             checks.append(custom_actions.AssertOutdatedPostgresNotInstalled())
         else:
