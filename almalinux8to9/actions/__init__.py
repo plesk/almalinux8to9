@@ -8,7 +8,6 @@ from .mariadb import *
 from .network_manager import *
 from .packages import *
 from .perl import *
-from .php import *
 from .postgres import *
 from .services import *
 from .stattools import *
