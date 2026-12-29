@@ -42,6 +42,7 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
         self.remove_leapp_logs = False
         self.allow_old_script_version = False
         self.skip_space_checks = False
+        self.allow_unavailable_plesk_version = False
 
     def __repr__(self) -> str:
         attrs = ", ".join(f"{k}={getattr(self, k)!r}" for k in (
@@ -296,7 +297,6 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
         REQUIRED_MINUMUM_SPACE_FOR_OVERLAY = max(5 * 1024 * 1024 * 1024, self.leapp_ovl_size * 1024 * 1024)
 
         checks = [
-            common_actions.AssertPleskVersionIsAvailable(),
             common_actions.AssertPleskInstallerNotInProgress(),
             common_actions.AssertMinPhpVersionInstalled(FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION),
             common_actions.AssertMinPhpVersionUsedByWebsites(FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION),
@@ -369,6 +369,8 @@ class AlmaLinux8to9Upgrader(DistUpgrader):
             checks.append(common_actions.AssertSpamassassinAdditionalPluginsDisabled())
         if not self.allow_old_script_version and almalinux8to9.config.version:
             checks.append(common_actions.AssertScriptVersionUpToDate("https://github.com/plesk/almalinux8to9", "almalinux8to9", version.DistupgradeToolVersion(almalinux8to9.config.version)))
+        if not self.allow_unavailable_plesk_version:
+            checks.append(common_actions.AssertPleskVersionIsAvailable())
         if not any(packages.is_package_installed(name) for name in self._sha1_only_packages):
             checks.append(
                 custom_actions.AssertNoOldRPMSignatures(not self.rm_sha1_plesk_packages))
@@ -447,6 +449,9 @@ the log file.
             "--skip-space-checks", action="store_true",
             help=argparse.SUPPRESS,
         )
+        parser.add_argument("--allow-unavailable-plesk-version", action="store_true", dest="allow_unavailable_plesk_version", default=False,
+                            help="Skip the check that the installed Plesk version is published on autoinstall.plesk.com. "
+                                 "Use this to test the conversion with a Testing/in-progress Plesk build.")
         parser.set_defaults(remove_leapp_logs=False)
         options = parser.parse_args(args)
 
@@ -461,6 +466,7 @@ the log file.
         self.allow_old_script_version = options.allow_old_script_version
         self.fix_deprecated_if_scripts = options.fix_deprecated_if_scripts
         self.skip_space_checks = options.skip_space_checks
+        self.allow_unavailable_plesk_version = options.allow_unavailable_plesk_version
 
 
 class AlmaLinux8to9Factory(DistUpgraderFactory):
